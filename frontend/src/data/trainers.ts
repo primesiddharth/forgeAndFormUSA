@@ -1,0 +1,34 @@
+import type { Trainer } from "@/types/content";
+
+export const trainers: Trainer[] = [
+  {
+    slug: "jordan-lee",
+    name: "Jordan Lee",
+    title: "Strength & Movement Coach",
+    image: "/images/h6.jpeg",
+    alt: "Trainer portrait from the Forge & Form demo photography collection",
+    bio: "Jordan brings a thoughtful, encouraging approach to strength and movement. Demo profile—staff details and credentials will be confirmed by Forge & Form.",
+    specialties: ["Strength foundations", "Movement quality", "Beginner coaching"],
+    experience: "Experience details to be confirmed",
+  },
+  {
+    slug: "morgan-chen",
+    name: "Morgan Chen",
+    title: "Personal Training Coach",
+    image: "/images/a4.jpg",
+    alt: "Coach speaking with a client during a fitness consultation",
+    bio: "Morgan helps clients find a steady, approachable rhythm with training. Demo profile—staff details and credentials will be confirmed by Forge & Form.",
+    specialties: ["One-to-one coaching", "Training consistency", "Goal setting"],
+    experience: "Experience details to be confirmed",
+  },
+  {
+    slug: "taylor-brooks",
+    name: "Taylor Brooks",
+    title: "Mobility & Wellness Coach",
+    image: "/images/b2.jpeg",
+    alt: "A wellness and mobility practice in a calm studio",
+    bio: "Taylor centers movement quality, recovery, and sustainable routines. Demo profile—staff details and credentials will be confirmed by Forge & Form.",
+    specialties: ["Mobility", "Flexibility", "Wellness habits"],
+    experience: "Experience details to be confirmed",
+  },
+];
