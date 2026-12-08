@@ -1,16 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { ContentImage } from "@/components/shared/ContentImage";
 
 const photos = [
-  { src: "/images/h4.jpeg", alt: "Strength equipment in a training studio", caption: "Find your strength" },
-  { src: "/images/a2.jpg", alt: "Members supporting one another during training", caption: "Train with purpose" },
-  { src: "/images/h5.jpeg", alt: "A small group training session", caption: "Build consistency" },
-  { src: "/images/b3.jpeg", alt: "Movement and fitness outdoors", caption: "Make room to move" },
+  { src: "https://res.cloudinary.com/jdemi462/image/upload/v1796240535/h4.jpg", alt: "Strength equipment in a training studio", caption: "Find your strength" },
+  { src: "https://res.cloudinary.com/jdemi462/image/upload/v1796240515/a2.jpg", alt: "Members supporting one another during training", caption: "Train with purpose" },
+  { src: "https://res.cloudinary.com/jdemi462/image/upload/v1796240532/h5.jpg", alt: "A small group training session", caption: "Build consistency" },
+  { src: "https://res.cloudinary.com/jdemi462/image/upload/v1796240519/b3.jpg", alt: "Movement and fitness outdoors", caption: "Make room to move" },
 ];
 
 export function Gallery() {
@@ -44,7 +44,7 @@ export function Gallery() {
       <div className="gallery-track" ref={trackRef}>
         {photos.map((photo, index) => (
           <figure className="gallery-card" key={photo.src}>
-            <div className="gallery-card__image"><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 899px) 85vw, 45vw" className="cover-image" /></div>
+            <div className="gallery-card__image"><ContentImage src={photo.src} alt={photo.alt} sizes="(max-width: 899px) 85vw, 45vw" className="cover-image" /></div>
             <figcaption><span>0{index + 1}</span>{photo.caption}</figcaption>
           </figure>
         ))}

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgeform-frontend-admin
+spec:
+  type: ClusterIP
+  selector:
+    app: forgeform-frontend-admin
+  ports:
+    - name: http
+      port: 3002
+      targetPort: http

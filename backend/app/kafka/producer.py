@@ -5,6 +5,7 @@ from typing import Any
 from aiokafka import AIOKafkaProducer
 
 from app.core.config import settings
+from app.kafka.auth import kafka_auth_config
 from app.kafka.topics import topic_for_event
 
 logger = logging.getLogger(__name__)
@@ -13,7 +14,6 @@ logger = logging.getLogger(__name__)
 def build_producer() -> AIOKafkaProducer:
     config: dict[str, Any] = {
         "bootstrap_servers": settings.kafka_bootstrap_servers,
-        "security_protocol": settings.kafka_security_protocol,
         "value_serializer": lambda value: json.dumps(value, separators=(",", ":"), default=str).encode("utf-8"),
         "key_serializer": lambda value: value.encode("utf-8") if value else None,
         "acks": "all",
@@ -21,12 +21,7 @@ def build_producer() -> AIOKafkaProducer:
         "request_timeout_ms": 30000,
         "retry_backoff_ms": 500,
     }
-    if settings.kafka_sasl_mechanism:
-        config.update(
-            sasl_mechanism=settings.kafka_sasl_mechanism,
-            sasl_plain_username=settings.kafka_sasl_username,
-            sasl_plain_password=settings.kafka_sasl_password,
-        )
+    config.update(kafka_auth_config())
     return AIOKafkaProducer(**config)
 
 

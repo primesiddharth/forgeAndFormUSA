@@ -1,31 +1,31 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { ContentImage } from "@/components/shared/ContentImage";
 
 const steps = [
   {
     number: "01",
     title: "Fitness assessment",
     copy: "We begin with a real conversation about your goals, current routine, and what you want from training.",
-    image: "/images/fitness%20assesment.jpg",
+    image: "https://res.cloudinary.com/jdemi462/image/upload/v1796240531/fitness_assesment.jpg",
     alt: "Coach discussing fitness goals with a client",
   },
   {
     number: "02",
     title: "Personalized training",
     copy: "Your coach shapes a plan around your needs, then helps you practice it with thoughtful, hands-on guidance.",
-    image: "/images/h2.jpeg",
+    image: "https://res.cloudinary.com/jdemi462/image/upload/v1796240520/h2.jpg",
     alt: "Personal trainer guiding a client through an exercise",
   },
   {
     number: "03",
     title: "Progress & perspective",
     copy: "We keep track of the work, make adjustments as life changes, and recognize the progress that matters to you.",
-    image: "/images/a1.jpg",
+    image: "https://res.cloudinary.com/jdemi462/image/upload/v1796240513/a1.jpg",
     alt: "A group of training members moving together",
   },
 ];
@@ -85,7 +85,7 @@ export function Journey() {
         <div className="journey__visual">
           {steps.map((step, index) => (
             <div className={`journey__image${active === index ? " is-active" : ""}`} key={step.number} aria-hidden={active !== index}>
-              <Image src={step.image} alt={step.alt} fill sizes="(max-width: 899px) 90vw, 45vw" className="cover-image" />
+              <ContentImage src={step.image} alt={step.alt} sizes="(max-width: 899px) 90vw, 45vw" className="cover-image" />
               <span className="journey__caption">{step.number} / 03</span>
             </div>
           ))}

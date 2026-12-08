@@ -12,7 +12,7 @@ PROGRAMS = [
         "Work alongside a coach to build a thoughtful training routine around your starting point, schedule, and goals. Every session is personal, purposeful, and designed to help you keep showing up.",
         ["One-to-one coaching", "Personal fitness assessment", "Customized workout plan", "Progress check-ins"],
         "Anyone who values individual attention, whether new to training or ready for a fresh challenge.",
-        "/images/personal%20tranning.jpg",
+        "https://res.cloudinary.com/jdemi462/image/upload/v1796240705/personal_tranning.jpg",
     ),
     (
         "Strength Training", "strength-training", "Strength Training",
@@ -20,7 +20,7 @@ PROGRAMS = [
         "Develop strength with coached resistance training, functional movements, and a steady approach to progression. We focus on great technique and repeatable habits—not quick fixes.",
         ["Progressive strength work", "Resistance training", "Functional movement practice", "Technique coaching"],
         "Beginners learning the basics, as well as experienced lifters looking for more structure and coaching.",
-        "/images/b1.jpeg",
+        "https://res.cloudinary.com/jdemi462/image/upload/v1796240521/b1.jpg",
     ),
     (
         "Weight Loss Coaching", "weight-loss", "Weight Loss",
@@ -28,7 +28,7 @@ PROGRAMS = [
         "Create a supportive training routine focused on consistency, strength, and sustainable wellness habits. Nutrition guidance is educational and can complement—not replace—professional care.",
         ["Goal-oriented training plan", "Activity and habit tracking", "Regular coaching check-ins", "General nutrition education"],
         "People who want a supportive, practical approach to movement and long-term lifestyle change.",
-        "/images/h3.jpeg",
+        "https://res.cloudinary.com/jdemi462/image/upload/v1796240526/h3.jpg",
     ),
     (
         "Mobility & Flexibility", "mobility", "Mobility & Flexibility",
@@ -36,7 +36,7 @@ PROGRAMS = [
         "Sessions blend mobility drills, flexibility routines, and controlled movement to help you move with intention. Your coach will adapt the work to your comfort and experience.",
         ["Mobility-focused sessions", "Flexibility routines", "Movement quality practice", "Recovery-minded coaching"],
         "Anyone who wants to give mobility and movement quality a more consistent place in their routine.",
-        "/images/h9.jpeg",
+        "https://res.cloudinary.com/jdemi462/image/upload/v1796240536/h9.jpg",
     ),
     (
         "Nutrition Guidance", "nutrition-guidance", "Nutrition Guidance",
@@ -44,7 +44,7 @@ PROGRAMS = [
         "Get general nutrition education and lifestyle guidance that supports your training goals. We keep it practical, non-prescriptive, and grounded in sustainable everyday habits.",
         ["General nutrition education", "Goal-oriented lifestyle support", "Habit-building ideas", "Coaching alongside your training"],
         "People looking for practical context and supportive habits to complement an active lifestyle.",
-        "/images/nutrition%20guidance.jpg",
+        "https://res.cloudinary.com/jdemi462/image/upload/v1796240603/nutrition_guidance.jpg",
     ),
 ]
 PROGRAM_CATEGORIES = ["Personal Training", "Strength Training", "Weight Loss", "Mobility & Flexibility", "Nutrition Guidance"]

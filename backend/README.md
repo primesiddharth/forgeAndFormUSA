@@ -23,8 +23,8 @@ python -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 docker compose up -d postgres redpanda
-python -m alembic upgrade head
-python -m scripts.seed_data
+docker compose run --build --rm api python -m alembic upgrade head
+docker compose run --build --rm api python -m scripts.seed_data
 docker compose up --build -d
 ```
 
@@ -34,7 +34,7 @@ Use `docker compose logs -f api` or `docker compose logs -f worker`. The outbox 
 
 ## Configuration and database
 
-Copy `.env.example` to `.env`, or use the Neon CLI to write connection settings to `.env.local`; both files are loaded, with `.env.local` taking precedence. Never commit either file or live Kubernetes secrets. Neon supplies a pooled `DATABASE_URL` for API traffic and a direct `DATABASE_URL_UNPOOLED` for Alembic migrations. Production requires a unique JWT secret and exact CORS origins; production database connections use SSL and a small pool suitable for serverless PostgreSQL.
+Copy `.env.example` to `.env`; both example database URLs target the local Compose database. Compose also loads optional `.env.local` after `.env`, so Neon settings there take precedence for the API and workers. Host-side Alembic loads `.env.local` after `.env` as well, using the direct URL for migrations. Never commit either file or live Kubernetes secrets. Neon supplies a pooled `DATABASE_URL` for API traffic and a direct `DATABASE_URL_UNPOOLED` for Alembic migrations. Production requires a unique JWT secret and exact CORS origins; production database connections use SSL and a small pool suitable for serverless PostgreSQL.
 
 Create and review migrations before deployment:
 
@@ -57,7 +57,7 @@ Create the first administrator with `python -m scripts.create_admin`; it prompts
 
 ## API and frontend
 
-The Next.js forms send the exact `name`, `email`, `phone`, `program`, `date`, `time`, `goals`, and related contact fields documented in [frontend integration](docs/frontend-integration.md). Set the frontend's `NEXT_PUBLIC_API_BASE_URL` to the backend origin and configure backend `CORS_ORIGINS`.
+The Next.js forms send the exact `name`, `email`, `phone`, `program`, `date`, `time`, `goals`, and related contact fields documented in [frontend integration](docs/frontend-integration.md). Set the frontend's `NEXT_PUBLIC_API_BASE_URL` to the backend origin only, and configure backend `FRONTEND_URL` and `CORS_ORIGINS` with the exact approved frontend origins. Production CORS must not use `*`.
 
 Consultation submissions are requests with `PENDING` status, not confirmed bookings. Opening hours and capacity remain unconfigured by default; `BOOKING_CAPACITY_PER_SLOT` may be configured by the business. Public content APIs expose active programs/trainers, published testimonials/articles, and active locations. The existing frontend currently renders local content data rather than calling its content services.
 
@@ -68,6 +68,10 @@ Business events are persisted before commit and published asynchronously from th
 `EMAIL_PROVIDER=console` is safe for local development and does not send mail. `EMAIL_PROVIDER=resend` requires a Resend API key and verified sender address. The notification worker sends customer request acknowledgements and internal business alerts; booking status messages reflect the actual persisted transition.
 
 Outbox rows that exceed retry attempts remain `FAILED`; inspect them and run `python -m scripts.replay_outbox <event-id>` to requeue one. Consumer dead-letter messages require operator inspection and a deliberate replay procedure.
+
+## Cloudinary media uploads
+
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the backend environment to enable signed admin uploads. `CLOUDINARY_FOLDER` optionally selects the destination folder and defaults to `forge-form`. Keep the API secret in the backend secret store only; the protected admin signature endpoint returns a short-lived signature without exposing the secret. Leave the settings empty to disable uploads.
 
 ## Tests and checks
 

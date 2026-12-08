@@ -1,0 +1,32 @@
+﻿# Python virtual environments
+.venv/
+.venv-1/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+.neon
+
+# Git and editor files
+.git/
+.vscode/
+.agents/
+
+# Node dependencies
+node_modules/
+
+# Logs and generated files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local development artifacts
+.coverage
+htmlcov/

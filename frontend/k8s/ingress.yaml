@@ -1,0 +1,78 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: forgeform-frontend
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /book-consultation
+            pathType: Prefix
+            backend:
+              service:
+                name: forgeform-frontend-booking
+                port:
+                  number: 3001
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: forgeform-frontend-admin
+                port:
+                  number: 3002
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: forgeform-frontend-admin
+                port:
+                  number: 3002
+          - path: /api/admin-proxy
+            pathType: Prefix
+            backend:
+              service:
+                name: forgeform-frontend-admin
+                port:
+                  number: 3002
+          - path: /api/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: forgeform-api
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: forgeform-frontend-web
+                port:
+                  number: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: forgeform-frontend-assets
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /booking-assets(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: forgeform-frontend-booking
+                port:
+                  number: 3001
+          - path: /admin-assets(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: forgeform-frontend-admin
+                port:
+                  number: 3002

@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     booking_timezone: str = "America/Los_Angeles"
     booking_capacity_per_slot: int = Field(default=0, ge=0)
     max_request_bytes: int = Field(default=65536, gt=0)
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
+    cloudinary_folder: str = "forge-form"
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -61,6 +65,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self) -> "Settings":
+        if self.frontend_url not in self.cors_origins:
+            self.cors_origins = [*self.cors_origins, self.frontend_url]
         if self.app_env == "production":
             if len(self.jwt_secret_key) < 32 or self.jwt_secret_key.startswith(("development-only", "replace-with")):
                 raise ValueError("Production requires a strong, unique JWT_SECRET_KEY")

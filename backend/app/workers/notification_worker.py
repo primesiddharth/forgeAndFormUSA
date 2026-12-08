@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.database.session import SessionLocal
+from app.kafka.auth import kafka_auth_config
 from app.models import Notification, ProcessedEvent
 from app.services.email_service import send_notification
 from app.services.outbox import add_outbox_event
@@ -19,17 +20,6 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger(__name__)
 HANDLER_NAME = "notification"
 MAX_ATTEMPTS = 5
-
-
-def kafka_auth_config() -> dict:
-    config = {"security_protocol": settings.kafka_security_protocol}
-    if settings.kafka_sasl_mechanism:
-        config.update(
-            sasl_mechanism=settings.kafka_sasl_mechanism,
-            sasl_plain_username=settings.kafka_sasl_username,
-            sasl_plain_password=settings.kafka_sasl_password,
-        )
-    return config
 
 
 async def process_notification_event(event: dict) -> None:

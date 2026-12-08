@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 from app.core.security import hash_password
@@ -42,6 +44,98 @@ async def test_admin_can_create_program_and_public_contract_is_preserved(client)
     assert response.status_code == 201
     assert response.json()["title"] == "Movement Coaching"
     assert response.json()["eyebrow"] == "Personal Training"
+
+
+@pytest.mark.asyncio
+async def test_cloudinary_signature_requires_authentication_and_role(client):
+    endpoint = "/api/v1/admin/media/cloudinary-signature"
+    assert (await client.post(endpoint)).status_code == 401
+
+    async with app.state.test_sessions() as session:
+        role = Role(name="CUSTOMER")
+        user = User(
+            full_name="Regular User",
+            email="regular@example.com",
+            password_hash=hash_password("Strong-test-password-2026"),
+            is_active=True,
+            is_verified=True,
+        )
+        user.roles.append(role)
+        session.add(user)
+        await session.commit()
+
+    token = (await client.post("/api/v1/auth/login", json={
+        "email": "regular@example.com",
+        "password": "Strong-test-password-2026",
+    })).json()["access_token"]
+    response = await client.post(endpoint, headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_cloudinary_signature_reports_unconfigured_service(client, monkeypatch):
+    monkeypatch.setattr(settings, "cloudinary_cloud_name", "")
+    monkeypatch.setattr(settings, "cloudinary_api_key", "")
+    monkeypatch.setattr(settings, "cloudinary_api_secret", "")
+
+    async with app.state.test_sessions() as session:
+        role = Role(name="STAFF")
+        user = User(
+            full_name="Studio Staff",
+            email="staff@example.com",
+            password_hash=hash_password("Strong-test-password-2026"),
+            is_active=True,
+            is_verified=True,
+        )
+        user.roles.append(role)
+        session.add(user)
+        await session.commit()
+
+    token = (await client.post("/api/v1/auth/login", json={
+        "email": "staff@example.com",
+        "password": "Strong-test-password-2026",
+    })).json()["access_token"]
+    response = await client.post(
+        "/api/v1/admin/media/cloudinary-signature",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 503
+
+
+@pytest.mark.asyncio
+async def test_cloudinary_signature_returns_valid_signed_upload_params(client, monkeypatch):
+    monkeypatch.setattr(settings, "cloudinary_cloud_name", "example-cloud")
+    monkeypatch.setattr(settings, "cloudinary_api_key", "example-api-key")
+    monkeypatch.setattr(settings, "cloudinary_api_secret", "test-api-secret")
+    monkeypatch.setattr(settings, "cloudinary_folder", "forge-form")
+
+    async with app.state.test_sessions() as session:
+        role = Role(name="STAFF")
+        user = User(
+            full_name="Signature Staff",
+            email="signature-staff@example.com",
+            password_hash=hash_password("Strong-test-password-2026"),
+            is_active=True,
+            is_verified=True,
+        )
+        user.roles.append(role)
+        session.add(user)
+        await session.commit()
+
+    token = (await client.post("/api/v1/auth/login", json={
+        "email": "signature-staff@example.com",
+        "password": "Strong-test-password-2026",
+    })).json()["access_token"]
+    response = await client.post(
+        "/api/v1/admin/media/cloudinary-signature",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result.keys() == {"cloud_name", "api_key", "timestamp", "folder", "signature"}
+    signature_base = f"folder={result['folder']}&timestamp={result['timestamp']}test-api-secret"
+    assert result["signature"] == hashlib.sha1(signature_base.encode("utf-8")).hexdigest()
 
 
 @pytest.mark.asyncio

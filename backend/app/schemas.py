@@ -2,9 +2,27 @@ import json
 import re
 from datetime import date, datetime, time
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+
+def validate_image_url(value: str) -> str:
+    if value == "":
+        return value
+    if value.startswith("/images/") and len(value) > len("/images/") and not value.startswith("//") and "\\" not in value:
+        return value
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme == "https"
+        and parsed.netloc
+        and not parsed.username
+        and not parsed.password
+        and not any(character.isspace() for character in value)
+    ):
+        return value
+    raise ValueError("Use an empty value, a /images/ path, or an HTTPS URL")
 
 
 class ContactCreate(BaseModel):
@@ -107,6 +125,11 @@ class ProgramWrite(BaseModel):
     is_active: bool = True
     display_order: int = Field(default=0, ge=0)
 
+    @field_validator("image_url")
+    @classmethod
+    def valid_image_url(cls, value: str) -> str:
+        return validate_image_url(value)
+
 
 class ContactStatusUpdate(BaseModel):
     status: str
@@ -130,6 +153,11 @@ class TrainerWrite(BaseModel):
     experience_years: int | None = Field(default=None, ge=0)
     is_active: bool = True
 
+    @field_validator("profile_image")
+    @classmethod
+    def valid_profile_image(cls, value: str) -> str:
+        return validate_image_url(value)
+
 
 class TestimonialWrite(BaseModel):
     customer_name: str = Field(min_length=1, max_length=120)
@@ -138,6 +166,11 @@ class TestimonialWrite(BaseModel):
     rating: int = Field(ge=1, le=5)
     program_id: UUID | None = None
     is_published: bool = False
+
+    @field_validator("customer_image")
+    @classmethod
+    def valid_customer_image(cls, value: str) -> str:
+        return validate_image_url(value)
 
 
 class BlogWrite(BaseModel):
@@ -150,6 +183,11 @@ class BlogWrite(BaseModel):
     reading_time: str = Field(default="", max_length=40)
     is_published: bool = False
     published_at: datetime | None = None
+
+    @field_validator("featured_image")
+    @classmethod
+    def valid_featured_image(cls, value: str) -> str:
+        return validate_image_url(value)
 
 
 class LocationWrite(BaseModel):

@@ -1,3 +1,5 @@
+import hashlib
+import time
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -5,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.dependencies import require_roles
 from app.database.session import get_db
 from app.models import BlogCategory, BlogPost, Location, Notification, Program, ProgramCategory, Testimonial, Trainer, User
@@ -13,6 +16,26 @@ from app.services.outbox import add_outbox_event
 
 router = APIRouter()
 admin = require_roles("ADMIN", "SUPER_ADMIN", "STAFF")
+
+
+@router.post("/admin/media/cloudinary-signature")
+async def cloudinary_upload_signature(
+    _user: User = Depends(require_roles("STAFF", "ADMIN", "SUPER_ADMIN")),
+):
+    if not all((settings.cloudinary_cloud_name, settings.cloudinary_api_key, settings.cloudinary_api_secret)):
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Cloudinary is not configured")
+
+    timestamp = int(time.time())
+    params = {"folder": settings.cloudinary_folder, "timestamp": timestamp}
+    signature_base = "&".join(f"{key}={params[key]}" for key in sorted(params))
+    signature = hashlib.sha1(f"{signature_base}{settings.cloudinary_api_secret}".encode("utf-8")).hexdigest()
+    return {
+        "cloud_name": settings.cloudinary_cloud_name,
+        "api_key": settings.cloudinary_api_key,
+        "timestamp": timestamp,
+        "folder": settings.cloudinary_folder,
+        "signature": signature,
+    }
 
 
 def program_view(row: Program) -> dict:

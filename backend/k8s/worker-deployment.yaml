@@ -15,7 +15,8 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: outbox-worker
-          image: ghcr.io/your-org/forgeform-api:latest
+          image: forgeform-api:local
+          imagePullPolicy: IfNotPresent
           command: ["python", "-m", "app.workers.outbox_worker"]
           envFrom:
             - configMapRef:
@@ -47,7 +48,8 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: notification-worker
-          image: ghcr.io/your-org/forgeform-api:latest
+          image: forgeform-api:local
+          imagePullPolicy: IfNotPresent
           command: ["python", "-m", "app.workers.notification_worker"]
           envFrom:
             - configMapRef:
